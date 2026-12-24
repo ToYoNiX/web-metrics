@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "web-metrics",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    // Sites allowed to send views, separated by commas.
+    "ALLOWED_ORIGINS": "https://toyonix.github.io",
+    // Decides when a new day starts in the statistics.
+    "TIMEZONE": "Africa/Cairo",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "web-metrics",
+      "database_id": "289a4840-2c4d-4d62-98e7-a0bf766ec343",
+    },
+  ],
+}
