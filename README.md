@@ -6,8 +6,26 @@ clicks, stores them in a D1 database, and serves the totals as JSON, for example
 No cookies, and no IP addresses stored. Unique visitors are counted with a salted hash whose salt
 changes daily, so nobody can be followed from one day to the next.
 
+## Tracking script
+
+Add it to every page:
+
+```html
+<script async src="https://<your-worker>/w.js"></script>
+```
+
+It sends a view when a page opens, including in-app navigation in single-page apps. To count clicks on
+a link or button, give it a name (lowercase letters, digits and dashes):
+
+```html
+<a href="/cv.pdf" data-metric="cv">Download CV</a>
+```
+
+It does nothing on localhost, and a page keeps working if the Worker can't be reached.
+
 ## Endpoints
 
+- `GET /w.js` is the tracking script.
 - `POST /collect` saves an event. Only accepts requests from `ALLOWED_ORIGINS`, and skips known bots.
   - View: `{ "type": "view", "path": "/notes/", "referrer": "https://…" }`
   - Click: `{ "type": "click", "path": "/", "target": "cv" }`
