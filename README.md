@@ -24,6 +24,9 @@ a link or button, give it a name (lowercase letters, digits and dashes):
 
 It does nothing on localhost, and a page keeps working if the Worker can't be reached.
 
+For a step-by-step guide with an example page, Next.js and troubleshooting, see
+[Adding web-metrics to a site](examples/README.md).
+
 ## Dashboard
 
 Open the Worker's address, `https://<your-worker>/`, and log in with your `STATS_TOKEN`. The browser stays

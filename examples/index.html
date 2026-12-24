@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>web-metrics example</title>
+
+    <!-- 1. Counts page views. Replace the address with your own Worker's. -->
+    <script async src="https://web-metrics.example.workers.dev/w.js"></script>
+  </head>
+  <body>
+    <h1>web-metrics example</h1>
+
+    <!-- 2. Counts clicks: give the link or button a name. -->
+    <p><a href="/cv.pdf" data-metric="cv">Download CV</a></p>
+    <p><button type="button" data-metric="subscribe">Subscribe</button></p>
+
+    <!-- Not marked, so clicks on it aren't counted. -->
+    <p><a href="#top">Back to top</a></p>
+  </body>
+</html>
