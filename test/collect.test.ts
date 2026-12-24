@@ -46,9 +46,9 @@ test("drops query strings and hashes from paths", async () => {
   assert.equal((await app.events())[0]?.path, "/notes/");
 });
 
-test("ignores referrers from our own sites", async () => {
+test("marks moves inside our own sites with an empty referrer", async () => {
   await app.collect({ type: "view", path: "/", referrer: `${SITE}/notes/` });
-  assert.equal((await app.events())[0]?.referrer, null);
+  assert.equal((await app.events())[0]?.referrer, "");
 });
 
 test("uses the configured time zone for the day", async () => {
@@ -110,4 +110,14 @@ test("refuses malformed events", async () => {
     assert.equal((await app.collect(body)).status, 400, JSON.stringify(body).slice(0, 60));
   }
   assert.equal((await app.events()).length, 0);
+});
+
+test("prefers the link's utm_source over the referrer, and tidies it", async () => {
+  const referrer = "https://www.linkedin.com/in/someone";
+  for (const source of ["cv", " My CV ", "LinkedIn-Post", "<b>no</b>", "x".repeat(60), "", 5]) {
+    await app.collect({ type: "view", path: "/", referrer, source });
+  }
+  const names = (await app.events()).map((event) => event.referrer);
+  const fallback = "www.linkedin.com";
+  assert.deepEqual(names, ["cv", "my-cv", "linkedin-post", fallback, fallback, fallback, fallback]);
 });

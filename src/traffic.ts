@@ -60,10 +60,10 @@ export async function traffic(request: Request, env: Env, now: Date): Promise<Re
   const counts = `COUNT(CASE WHEN type = 'view' THEN 1 END) AS views,
     COUNT(DISTINCT CASE WHEN type = 'view' THEN visitor END) AS visitors,
     COUNT(CASE WHEN type = 'click' THEN 1 END) AS clicks`;
-  const list = (column: string, type: string) =>
+  const list = (column: string, type: string, where = `${column} IS NOT NULL`) =>
     query(
       `SELECT ${column} AS name, COUNT(*) AS count FROM events
-       WHERE ${inRange} AND type = '${type}' AND ${column} IS NOT NULL
+       WHERE ${inRange} AND type = '${type}' AND ${where}
        GROUP BY name ORDER BY count DESC, name LIMIT 10`,
     );
 
@@ -78,7 +78,8 @@ export async function traffic(request: Request, env: Env, now: Date): Promise<Re
         `SELECT path, ${counts} FROM events WHERE ${inRange}
          GROUP BY path ORDER BY views DESC, path LIMIT ${MAX_ROWS}`,
       ),
-      list("referrer", "view"),
+      // Null is a visit from an unknown place, and empty is a move inside the site.
+      list("referrer", "view", "referrer IS NOT ''"),
       list("country", "view"),
       list("device", "view"),
       list("target", "click"),

@@ -123,7 +123,7 @@ test("adds up each page, and everything else", async () => {
       { path: "/notes/", views: 3, visitors: 2, clicks: 0 },
       { path: "/", views: 1, visitors: 1, clicks: 1 },
     ],
-    referrers: [],
+    referrers: [{ name: null, count: 4 }],
     countries: [
       { name: "EG", count: 3 },
       { name: "DE", count: 1 },
@@ -141,4 +141,17 @@ test("adds up each page, and everything else", async () => {
       { start: "2026-12-24T10:00:00.000Z", views: 2 },
     ],
   );
+});
+
+test("shows how visits started, leaving out moves inside the site", async () => {
+  const now = new Date("2026-12-24T10:00:00Z");
+  await app.collect({ type: "view", path: "/", source: "cv" }, { now });
+  await app.collect({ type: "view", path: "/" }, { now });
+  await app.collect({ type: "view", path: "/" }, { now });
+  await app.collect({ type: "view", path: "/notes/", referrer: "https://toyonix.github.io/" }, { now });
+  assert.deepEqual((await traffic("day")).referrers, [
+    { name: null, count: 2 },
+    { name: "cv", count: 1 },
+  ]);
+  assert.deepEqual((await (await app.stats()).json()).top_referrers, [{ name: "cv", count: 1 }]);
 });

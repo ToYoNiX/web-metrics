@@ -84,7 +84,7 @@ function top(groups: Group[], key: "path" | "target" | "referrer" | "country" | 
   const counts = new Map<string, number>();
   for (const group of groups) {
     const name = group[key];
-    if (name !== null) counts.set(name, (counts.get(name) ?? 0) + group.count);
+    if (name) counts.set(name, (counts.get(name) ?? 0) + group.count);
   }
   return [...counts]
     .map(([name, count]) => ({ name, count }))

@@ -5,12 +5,14 @@ import { visitorId } from "./visitor.ts";
 const MAX_BODY = 2048;
 const PATH = /^\/[^\s?#]{0,299}$/;
 const TARGET = /^[a-z0-9-]{1,32}$/;
+const SOURCE = /^[a-z0-9][a-z0-9._-]{0,49}$/;
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|curl|wget|python|http-client/i;
 
 interface Event {
   type: "view" | "click";
   path: string;
   target: string | null;
+  /** Where the visit came from. Empty for moves inside our own sites, null when unknown. */
   referrer: string | null;
 }
 
@@ -23,7 +25,7 @@ function parseEvent(body: string, origins: string[]): Event | null {
     return null;
   }
   if (typeof value !== "object" || value === null) return null;
-  const { type, path, target, referrer } = value as Record<string, unknown>;
+  const { type, path, target, referrer, source } = value as Record<string, unknown>;
   if (type !== "view" && type !== "click") return null;
   if (typeof path !== "string") return null;
   const cleanPath = path.replace(/[?#].*$/s, "");
@@ -33,7 +35,7 @@ function parseEvent(body: string, origins: string[]): Event | null {
     type,
     path: cleanPath,
     target: type === "click" ? (target as string) : null,
-    referrer: referrerHost(referrer, origins),
+    referrer: sourceName(source) ?? referrerHost(referrer, origins),
   };
 }
 
@@ -41,7 +43,15 @@ function parseEvent(body: string, origins: string[]): Event | null {
 function referrerHost(referrer: unknown, origins: string[]): string | null {
   if (typeof referrer !== "string" || !URL.canParse(referrer)) return null;
   const url = new URL(referrer);
-  return url.host && !origins.includes(url.origin) ? url.host.slice(0, 100) : null;
+  if (origins.includes(url.origin)) return "";
+  return url.host.slice(0, 100) || null;
+}
+
+/** A link's utm_source, written the same way every time: "My CV" and "my-cv" are one source. */
+function sourceName(source: unknown): string | null {
+  if (typeof source !== "string") return null;
+  const name = source.trim().toLowerCase().replace(/\s+/g, "-");
+  return SOURCE.test(name) ? name : null;
 }
 
 function deviceOf(userAgent: string): string {

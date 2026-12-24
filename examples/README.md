@@ -1,6 +1,6 @@
 # Adding web-metrics to a site
 
-You need your own Worker first: see [Deploy](../README.md#deploy). Then it's three steps, and
+You need your own Worker first: see [Deploy](../README.md#deploy). Then follow these steps.
 [`index.html`](index.html) is a complete example page.
 
 ## 1. Allow your site
@@ -54,6 +54,20 @@ Give a link or button a name with `data-metric`:
 
 A name can have up to 32 lowercase letters, digits and dashes. Clicks with any other name aren't saved.
 Elements with the same name are counted together.
+
+## 4. See which link people used (optional)
+
+The dashboard's "Came from" list shows the site a visitor was on before. Links in a PDF, an email or an app
+usually don't say where they are, so those visits appear as "Direct or unknown". To name a link yourself, add
+`utm_source` to its address before you share it:
+
+```
+https://example.com/?utm_source=cv
+https://example.com/blog/?utm_source=linkedin-post
+```
+
+A name can have up to 50 letters, digits, dots, dashes and underscores. It replaces the site name in the list.
+Don't use it for links between your own pages.
 
 ## Check that it works
 

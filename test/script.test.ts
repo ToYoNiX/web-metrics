@@ -9,7 +9,7 @@ type Listener = (event: unknown) => void;
 
 /** Runs the script in a small fake browser and records what it sends. */
 function open(
-  path: string,
+  address: string,
   { hostname = "toyonix.github.io", referrer = "", prerendering = false, failing = false } = {},
 ) {
   const listeners = new Map<string, Listener[]>();
@@ -17,7 +17,8 @@ function open(
   const on = (type: string, listener: Listener) => {
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
   };
-  const location = { hostname, pathname: path };
+  const { pathname, search } = new URL(address, "https://toyonix.github.io");
+  const location = { hostname, pathname, search, origin: "https://toyonix.github.io" };
   const document = {
     currentScript: { src: "https://metrics.test/w.js" },
     referrer,
@@ -35,6 +36,7 @@ function open(
     document,
     history,
     URL,
+    URLSearchParams,
     addEventListener: on,
     fetch(url: string, { body, ...options }: { body: string }) {
       if (failing) throw new Error("blocked");
@@ -85,13 +87,22 @@ test("survives leaving the page, and sends no cookies", () => {
   );
 });
 
-test("sends a view for in-app navigation, with the referrer only once", () => {
+test("sends the link's utm_source, only for the page it opened", () => {
+  const page = open("/notes/?utm_source=cv&utm_medium=pdf");
+  page.push("/notes/homelab/?utm_source=cv");
+  assert.deepEqual(page.bodies(), [
+    { type: "view", path: "/notes/", source: "cv" },
+    { type: "view", path: "/notes/homelab/", referrer: "https://toyonix.github.io" },
+  ]);
+});
+
+test("sends a view for in-app navigation, marked as coming from the site itself", () => {
   const page = open("/notes/", { referrer: "https://www.google.com/" });
   assert.equal(page.push("/notes/homelab/"), "original result");
   page.back("/notes/");
   assert.deepEqual(page.bodies().slice(1), [
-    { type: "view", path: "/notes/homelab/" },
-    { type: "view", path: "/notes/" },
+    { type: "view", path: "/notes/homelab/", referrer: "https://toyonix.github.io" },
+    { type: "view", path: "/notes/", referrer: "https://toyonix.github.io" },
   ]);
 });
 

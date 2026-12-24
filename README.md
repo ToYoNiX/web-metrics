@@ -43,7 +43,7 @@ every `dev` and `deploy`.
 
 - `GET /w.js` is the tracking script.
 - `POST /collect` saves an event. Only accepts requests from `ALLOWED_ORIGINS`, and skips known bots.
-  - View: `{ "type": "view", "path": "/notes/", "referrer": "https://…" }`
+  - View: `{ "type": "view", "path": "/notes/", "referrer": "https://…", "source": "cv" }`
   - Click: `{ "type": "click", "path": "/", "target": "cv" }`
 - `GET /stats` returns the totals. Needs `Authorization: Bearer <STATS_TOKEN>`. Refreshed at most
   every 15 minutes.

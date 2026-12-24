@@ -98,7 +98,7 @@ function render(data) {
     "No visits in this time range",
     "path",
   );
-  renderList("referrers", data.referrers, "No links from other sites");
+  renderList("referrers", data.referrers, "No visits", (name) => name ?? "Direct or unknown");
   renderList("clicks", data.clicks, "No clicks", (name) => BUTTONS[name] ?? name);
   renderList("countries", data.countries, "No views", (name) => {
     try {
