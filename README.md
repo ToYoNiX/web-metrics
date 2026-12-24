@@ -1,9 +1,10 @@
 # web-metrics
 
 Private traffic statistics for static sites: a Cloudflare Worker that receives page views and
-clicks, stores them in a D1 database, and serves the totals as JSON, for example to Home Assistant.
+clicks, stores them in a D1 database, and shows them on a private dashboard. The totals are also
+available as JSON, for example for Home Assistant.
 
-No cookies, and no IP addresses stored. Unique visitors are counted with a salted hash whose salt
+No cookies for visitors, and no IP addresses stored. Unique visitors are counted with a salted hash whose salt
 changes daily, so nobody can be followed from one day to the next.
 
 ## Tracking script
@@ -23,6 +24,18 @@ a link or button, give it a name (lowercase letters, digits and dashes):
 
 It does nothing on localhost, and a page keeps working if the Worker can't be reached.
 
+## Dashboard
+
+Open the Worker's address, `https://<your-worker>/`, and log in with your `STATS_TOKEN`. The browser stays
+logged in for a year, or until you log out or replace the token.
+
+It shows views, visitors and clicks for the last hour, day, week, month or year: over time, for each
+URL, and by referrer, button, country and device.
+
+Its colors, fonts and components are the CSS of
+[`@toyonix/web-kit`](https://github.com/ToYoNiX/web-kit). Wrangler copies it to `public/kit/` before
+every `dev` and `deploy`.
+
 ## Endpoints
 
 - `GET /w.js` is the tracking script.
@@ -31,6 +44,9 @@ It does nothing on localhost, and a page keeps working if the Worker can't be re
   - Click: `{ "type": "click", "path": "/", "target": "cv" }`
 - `GET /stats` returns the totals. Needs `Authorization: Bearer <STATS_TOKEN>`. Refreshed at most
   every 15 minutes.
+- `GET /traffic?range=hour|day|week|month|year` returns what the dashboard shows. Needs the same header,
+  or the dashboard's login cookie.
+- `POST /login` and `POST /logout` set and clear that cookie.
 
 `visitors` over several days adds up each day's visitors: someone who comes back on three days counts
 three times.
@@ -45,9 +61,16 @@ cp .env.example .env   # then set STATS_TOKEN
 npm run dev   # http://localhost:8787
 ```
 
+`npm run dev` is only for trying out changes. It uses an empty test database on your computer, never the
+real one.
+
 Settings are in `wrangler.jsonc`: `ALLOWED_ORIGINS`, and `TIMEZONE` for when a new day starts.
 
 ## Deploy
+
+Run these inside `nix develop`, after `npm ci`.
+
+### The first time
 
 For your own copy, on Cloudflare's free plan:
 
@@ -56,7 +79,51 @@ For your own copy, on Cloudflare's free plan:
 3. Set `ALLOWED_ORIGINS` and `TIMEZONE` in `wrangler.jsonc`.
 4. `npx wrangler d1 migrations apply web-metrics --remote`
 5. `npx wrangler deploy`
-6. `npx wrangler secret put STATS_TOKEN`, with a long random value (`openssl rand -hex 32`).
+6. Create the token. It's the password for your dashboard and for `/stats`; until it's set, nobody can log
+   in.
+
+   Generate one and save it in `.env`, which git ignores:
+
+   ```sh
+   echo "STATS_TOKEN=$(node -p "crypto.randomBytes(32).toString('hex')")" > .env
+   cat .env
+   ```
+
+   Then give the same token to the Worker:
+
+   ```sh
+   npx wrangler secret put STATS_TOKEN
+   ```
+
+   It asks for the value: paste the part after `STATS_TOKEN=` and press Enter. Cloudflare never shows it
+   again, so keep your `.env`.
+
+7. Open `https://<your-worker>/` and log in with that token.
+
+To replace the token later, repeat step 6. That logs out every browser, and Home Assistant needs the new
+token too.
+
+### After a change
+
+Pushing to GitHub doesn't deploy. Deploy from your computer:
+
+```sh
+npm test
+npx wrangler d1 migrations apply web-metrics --remote   # only if migrations/ has a new file
+npx wrangler deploy
+```
+
+If something is wrong, `npx wrangler rollback` brings back the previous version. It doesn't undo changes to
+the database.
+
+### Updating the kit
+
+Kit releases don't reach the dashboard by themselves:
+
+```sh
+npm update @toyonix/web-kit
+npx wrangler deploy
+```
 
 ## Home Assistant
 

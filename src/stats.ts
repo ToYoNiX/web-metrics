@@ -1,3 +1,4 @@
+import { isAuthorized } from "./auth.ts";
 import { dayIn, daysBefore } from "./days.ts";
 import type { Env } from "./index.ts";
 
@@ -14,17 +15,6 @@ interface Group {
   country: string | null;
   device: string;
   count: number;
-}
-
-async function isAuthorized(request: Request, token: string | undefined): Promise<boolean> {
-  if (!token) return false;
-  const given = request.headers.get("authorization") ?? "";
-  // Comparing hashes takes the same time however much of the token is right.
-  const digest = (text: string) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  const [a, b] = await Promise.all([digest(given), digest(`Bearer ${token}`)]);
-  const left = new Uint8Array(a);
-  const right = new Uint8Array(b);
-  return left.reduce((difference, byte, index) => difference | (byte ^ (right[index] ?? 0)), 0) === 0;
 }
 
 export async function stats(request: Request, env: Env, now: Date): Promise<Response> {

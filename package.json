@@ -10,6 +10,7 @@
     "test": "node --test \"test/**/*.test.ts\""
   },
   "devDependencies": {
+    "@toyonix/web-kit": "^0.1.7",
     "wrangler": "^4.177.0"
   }
 }

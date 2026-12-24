@@ -1,0 +1,186 @@
+/* Only the layout and the chart. Everything else comes from @toyonix/web-kit. */
+:root {
+  --grid: color-mix(in srgb, var(--tx-text) 16%, var(--tx-surface));
+}
+[hidden] {
+  display: none !important;
+}
+
+#logout {
+  margin-left: auto;
+}
+main {
+  padding-block: 28px 56px;
+}
+#message {
+  margin: 0 0 24px;
+}
+#login {
+  max-width: 420px;
+  margin: 40px auto;
+}
+#login h1 {
+  margin: 0;
+}
+
+#results {
+  margin-top: 24px;
+  transition: opacity 0.15s;
+}
+#results.loading {
+  opacity: 0.5;
+}
+#results > *,
+.lists > * {
+  min-width: 0;
+}
+.tiles,
+.lists {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: inherit;
+  margin: 0;
+}
+.lists {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+dd {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+#chart {
+  position: relative;
+  padding: 10px 0 26px 44px;
+}
+#plot {
+  position: relative;
+  display: flex;
+  height: 220px;
+  border-bottom: 1px solid var(--tx-text-muted);
+}
+.step {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 1px;
+}
+.bar {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--tx-accent-2);
+}
+.step.active {
+  background: var(--grid);
+}
+#axis {
+  position: absolute;
+  inset: 10px 0 auto 0;
+  height: 220px;
+}
+#axis span {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+}
+#axis span::after {
+  position: absolute;
+  right: 0;
+  left: 44px;
+  border-top: 1px solid var(--grid);
+  content: "";
+}
+#axis b {
+  position: absolute;
+  width: 36px;
+  transform: translateY(-50%);
+  color: var(--tx-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: right;
+}
+#labels {
+  position: relative;
+  display: flex;
+}
+#labels span {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 0;
+}
+#labels b {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--tx-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#chart-tip {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+details {
+  margin-top: 14px;
+}
+summary {
+  cursor: pointer;
+}
+
+td {
+  overflow-wrap: anywhere;
+}
+.path {
+  min-width: 110px;
+  font-family: var(--tx-font-mono);
+}
+.tx-table .number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .tiles {
+    gap: 12px;
+  }
+  .tiles .tx-card {
+    padding: 12px;
+  }
+  dd {
+    font-size: 28px;
+  }
+  .lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tx-table :is(th, td) {
+    padding-inline: 8px;
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  #labels span:last-child b {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .bar {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

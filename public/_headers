@@ -1,2 +1,9 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+/
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 /w.js
   Cache-Control: public, max-age=3600
+/kit/fonts/*
+  Cache-Control: public, max-age=604800

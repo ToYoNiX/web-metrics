@@ -3,6 +3,7 @@
   "name": "web-metrics",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  "build": { "command": "node scripts/copy-kit.mjs" },
   "assets": { "directory": "./public" },
   "vars": {
     // Sites allowed to send views, separated by commas.

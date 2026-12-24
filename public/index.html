@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Traffic · toyonix</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/kit/index.css" />
+    <link rel="stylesheet" href="/dashboard.css" />
+    <script type="module" src="/dashboard.js"></script>
+  </head>
+  <body>
+    <header class="tx-header">
+      <div class="tx-container tx-header__inner">
+        <span class="tx-logo"><span class="tx-logo__mark" aria-hidden="true">T</span> toyonix traffic</span>
+        <button id="logout" class="tx-btn tx-btn--secondary tx-btn--sm" type="button" hidden>Log out</button>
+      </div>
+    </header>
+
+    <main class="tx-main tx-container">
+      <noscript><p class="tx-alert">This page needs JavaScript.</p></noscript>
+      <p id="message" class="tx-alert tx-alert--danger" role="alert" hidden></p>
+
+      <form id="login" class="tx-card tx-form" hidden>
+        <h1 class="tx-card__title">Log in</h1>
+        <div class="tx-field">
+          <label class="tx-label" for="token">Token</label>
+          <input id="token" class="tx-input" type="password" autocomplete="current-password" required />
+          <span class="tx-hint">It's the <code>STATS_TOKEN</code> in your <code>.env</code> file.</span>
+        </div>
+        <div class="tx-btn-row"><button class="tx-btn tx-btn--primary" type="submit">Log in</button></div>
+      </form>
+
+      <div id="dashboard" hidden>
+        <div class="tx-btn-row">
+          <div id="ranges" class="tx-toggle-group" role="group" aria-label="Time range">
+            <button class="tx-toggle-group__item" type="button" value="hour">Last hour</button>
+            <button class="tx-toggle-group__item" type="button" value="day">Last day</button>
+            <button class="tx-toggle-group__item" type="button" value="week">Last week</button>
+            <button class="tx-toggle-group__item" type="button" value="month">Last month</button>
+            <button class="tx-toggle-group__item" type="button" value="year">Last year</button>
+          </div>
+          <button id="refresh" class="tx-btn tx-btn--secondary tx-btn--sm" type="button">Refresh</button>
+          <span id="updated" class="tx-hint" role="status"></span>
+        </div>
+
+        <div id="results" class="tx-stack">
+          <dl class="tiles">
+            <div class="tx-card">
+              <dt class="tx-muted">Views</dt>
+              <dd id="views"></dd>
+            </div>
+            <div class="tx-card">
+              <dt class="tx-muted">Visitors</dt>
+              <dd id="visitors"></dd>
+            </div>
+            <div class="tx-card">
+              <dt class="tx-muted">Clicks</dt>
+              <dd id="clicks-total"></dd>
+            </div>
+          </dl>
+
+          <section class="tx-card">
+            <h2 id="chart-title" class="tx-card__title"></h2>
+            <div
+              id="chart"
+              tabindex="0"
+              role="group"
+              aria-labelledby="chart-title"
+              aria-describedby="chart-tip"
+            >
+              <div id="axis" aria-hidden="true"></div>
+              <div id="plot" aria-hidden="true"></div>
+              <div id="labels" aria-hidden="true"></div>
+              <div id="chart-tip" class="tx-tooltip" role="status" hidden></div>
+            </div>
+            <details>
+              <summary class="tx-hint">Show as a table</summary>
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col" class="number">Views</th>
+                  </tr>
+                </thead>
+                <tbody id="series"></tbody>
+              </table>
+            </details>
+          </section>
+
+          <section class="tx-table-wrap">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th scope="col">URL</th>
+                  <th scope="col" class="number">Views</th>
+                  <th scope="col" class="number">Visitors</th>
+                  <th scope="col" class="number">Clicks</th>
+                </tr>
+              </thead>
+              <tbody id="pages"></tbody>
+            </table>
+          </section>
+
+          <div class="lists">
+            <section class="tx-table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Came from</th>
+                    <th scope="col" class="number">Views</th>
+                  </tr>
+                </thead>
+                <tbody id="referrers"></tbody>
+              </table>
+            </section>
+            <section class="tx-table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Button</th>
+                    <th scope="col" class="number">Clicks</th>
+                  </tr>
+                </thead>
+                <tbody id="clicks"></tbody>
+              </table>
+            </section>
+            <section class="tx-table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Country</th>
+                    <th scope="col" class="number">Views</th>
+                  </tr>
+                </thead>
+                <tbody id="countries"></tbody>
+              </table>
+            </section>
+            <section class="tx-table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Device</th>
+                    <th scope="col" class="number">Views</th>
+                  </tr>
+                </thead>
+                <tbody id="devices"></tbody>
+              </table>
+            </section>
+          </div>
+          <p class="tx-hint">
+            Someone who comes back on another day counts as a new visitor. Bots aren't counted.
+          </p>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
